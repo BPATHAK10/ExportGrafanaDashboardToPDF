@@ -344,6 +344,37 @@
                     drawerInner.className = "rc-drawer-content css-ask04q";
                     drawerInner.innerHTML = `
 <style>
+    /* --- Self-contained drawer layout (independent of Grafana's hashed CSS classes) --- */
+    .custom-export-drawer {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 10000 !important;
+    }
+    .custom-export-drawer .rc-drawer-mask {
+        position: fixed !important;
+        inset: 0 !important;
+        background-color: rgba(0, 0, 0, 0.5) !important;
+        z-index: 10000 !important;
+    }
+    /* Override the broken full-screen blur overlay defined further down */
+    .custom-export-drawer .rc-drawer-mask::before {
+        display: none !important;
+    }
+    .custom-export-drawer .rc-drawer-content-wrapper {
+        position: fixed !important;
+        top: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        height: 100% !important;
+        max-width: 100vw;
+        z-index: 10001 !important;
+        box-shadow: -2px 0 8px rgba(0, 0, 0, 0.35) !important;
+    }
+    .custom-export-drawer .rc-drawer-content {
+        height: 100% !important;
+        overflow: auto !important;
+    }
+
     .css-ask04q {
         display: flex;
         flex-direction: column;

@@ -4,10 +4,18 @@ services:
     container_name: grafana-export-to-pdf
     ports:
       - "${EXPORT_SERVER_PORT:-3001}:${EXPORT_SERVER_PORT:-3001}"
-    network_mode: "host"
+    # network_mode: "host"
     volumes:
       - ./output:/usr/src/app/output
       - ./debug:/usr/src/app/debug
     environment:
       - PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
       - EXPORT_SERVER_PORT=${EXPORT_SERVER_PORT:-3001}
+      - GRAFANA_INTERNAL_URL=${GRAFANA_INTERNAL_URL:-http://grafana:3000}
+    networks:
+      - shared-net
+
+networks:
+  shared-net:
+    external: true
+    name: grafana-shared-network

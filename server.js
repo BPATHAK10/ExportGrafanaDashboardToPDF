@@ -7,6 +7,10 @@ const { fork } = require('child_process');
 const GRAFANA_USER = process.env.GRAFANA_USER;
 const GRAFANA_PASSWORD = process.env.GRAFANA_PASSWORD;
 const GRAFANA_SERVICE_ACCOUNT = process.env.GRAFANA_SERVICE_ACCOUNT === 'true';
+// Internal Grafana address reachable from inside this container (e.g. http://grafana:3000).
+// The browser sends URLs like http://localhost:3000/... which are not resolvable from the
+// container, so we rewrite the host/protocol to this value when set.
+const GRAFANA_INTERNAL_URL = process.env.GRAFANA_INTERNAL_URL;
 
 const app = express();
 const port = process.env.EXPORT_SERVER_PORT || 3001;
@@ -31,6 +35,12 @@ app.post('/generate-pdf', (req, res) => {
   }
 
   const urlObj = new URL(requestUrl);
+
+  if (GRAFANA_INTERNAL_URL) {
+    const internal = new URL(GRAFANA_INTERNAL_URL);
+    urlObj.protocol = internal.protocol;
+    urlObj.host = internal.host; // host includes the port
+  }
 
   if (from && !urlObj.searchParams.has('from')) {
     urlObj.searchParams.append('from', from);
