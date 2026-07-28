@@ -1,0 +1,25 @@
+{
+  "grafana": {
+    "url": "http://localhost:3000",
+    "internal_url": "http://grafana:3000",
+    "token": "",
+    "user": "admin",
+    "password": "admin",
+    "api_version": "v2",
+    "namespace": "default"
+  },
+  "exporter": {
+    "url": "http://localhost:3001/generate-pdf",
+    "width_px": 1920,
+    "height_px": "auto"
+  },
+  "export_settings": {
+    "from": null,
+    "to": null,
+    "theme": null
+  },
+  "operational": {
+    "exclude_folders": ["Playground", "Deprecated", "Test"],
+    "target_uids": []
+  }
+}
