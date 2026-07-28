@@ -1060,3 +1060,27 @@
     });
 
 </script>
+
+<script>
+    (function hideMyPanel() {
+        // Look for the marker we already use in the script
+        const marker = document.getElementById('GFEXP_marker');
+        if (marker) {
+            // Traverse up the DOM to find Grafana's outer grid box
+            const panelContainer = marker.closest('.react-grid-item');
+            if (panelContainer) {
+                // Make it completely invisible and unclickable (but keep it "awake")
+                panelContainer.style.setProperty('opacity', '0', 'important');
+                panelContainer.style.setProperty('pointer-events', 'none', 'important');
+                
+                // Shrink it to 1 pixel so it takes up zero layout space
+                panelContainer.style.setProperty('height', '1px', 'important');
+                panelContainer.style.setProperty('width', '1px', 'important');
+                panelContainer.style.setProperty('overflow', 'hidden', 'important');
+            }
+        } else {
+            // If the panel hasn't rendered yet, try again in 50ms
+            setTimeout(hideMyPanel, 50);
+        }
+    })();
+</script>

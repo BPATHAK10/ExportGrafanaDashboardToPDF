@@ -1,21 +1,37 @@
 services:
-  grafana-export-to-pdf:
-    build: .
-    container_name: grafana-export-to-pdf
+  grafana:
+    image: grafana/grafana-enterprise:13.0.2    
+    container_name: grafana
+    restart: unless-stopped
+    # Optional: Uncomment the line below if you also want Grafana to load custom variables from .env
+    # env_file: .env
+    environment:
+      - GF_PLUGINS_PREINSTALL=grafana-clock-panel
     ports:
-      - "${EXPORT_SERVER_PORT:-3001}:${EXPORT_SERVER_PORT:-3001}"
-    # network_mode: "host"
+      - "3000:3000"
+    volumes:
+      - grafana_storage:/var/lib/grafana
+
+  grafana-export-to-pdf:
+    build: .                       # path to the exporter's Dockerfile (this repo)
+    container_name: grafana-export-to-pdf
+    restart: unless-stopped
+    depends_on:
+      - grafana
+    # Loads all key-value pairs from the .env file in the same directory
+    env_file: .env
+    environment:
+      # Inline variables take precedence over values defined in the .env file
+      - PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
+      - EXPORT_SERVER_PORT=3001
+      # Container-to-container address of Grafana. The browser sends localhost:3000 URLs,
+      # which the server rewrites to this internal service name before rendering.
+      - GRAFANA_INTERNAL_URL=http://grafana:3000
+    ports:
+      - "3001:3001"
     volumes:
       - ./output:/usr/src/app/output
       - ./debug:/usr/src/app/debug
-    environment:
-      - PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
-      - EXPORT_SERVER_PORT=${EXPORT_SERVER_PORT:-3001}
-      - GRAFANA_INTERNAL_URL=${GRAFANA_INTERNAL_URL:-http://grafana:3000}
-    networks:
-      - shared-net
 
-networks:
-  shared-net:
-    external: true
-    name: grafana-shared-network
+volumes:
+  grafana_storage: {}
